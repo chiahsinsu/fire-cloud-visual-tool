@@ -4,18 +4,24 @@ A static image generator for Fire Cloud brand visuals. It produces soft, warm, o
 
 This is **not** an animation tool: every output is a deterministic static image driven by a seed.
 
-## Features (v2)
+## Features (v3)
 
 - **Three gradient modes** — Linear, Radial, and Blob Overlay (soft overlapping color blobs)
 - **8 fixed brand colors** with selectable active swatches (minimum 2 active)
 - **Draggable color order** — reorder the active colors to control the gradient sequence: start → end for Linear, center → edge for Radial
 - **Radial center & spread** — move the radial center anywhere on the canvas (Center X / Y, 0–100) and control how concentrated or expanded the blend is (Spread, 0–200)
 - **Expanded blobs** — up to 100 blobs, plus a **blend mode** control (Normal / Multiply / Screen / Overlay) for richer color interaction; high counts show a performance hint
-- **Two overlay types** — **Wave**: soft flowing translucent bands (count, thickness, opacity, blur, curvature); **Arc**: partial rims of very large circles that cross the frame as broad cloud-like light arcs (count, thickness, opacity, blur, radius, position spread, color mode: White / Warm White / Light Brand Tone)
-- **Direction: Horizontal / Vertical / Both** for both Wave and Arc — "Both" mixes orientations deterministically per band
-- **Seeded randomness** — the same seed always reproduces the same blob, wave, and arc composition
+- **Art-directed arc bands** — partial bands cut from oversized circles, rendered as translucent white / warm-white cloud-like light layers on top of the gradient. Controls: Count (1–30), Base Radius, **Radius Variation** (each arc gets its own size), **Arc Span** (short partial arcs to long sweeps), Thickness, Opacity, Softness, and **Center Scatter X / Y** (arc centers may sit far outside the canvas, so only a slice of a much larger shape shows)
+- **Directional feathering** — each arc has one harder, more defined edge and one gradually fading edge, built with asymmetric radial gradients (not a uniform blur). Tune it with **Feather** (fade length), **Hard Edge Strength**, and **Feather Direction** (Inward / Outward)
+- **Direction: Horizontal / Vertical / Both** — "Both" mixes arc orientations deterministically per band
+- **Seeded randomness** — the same seed always reproduces the same blob and arc composition
 - **Randomize / Reset / Export PNG** — Randomize changes only the seed (colors, order, and settings stay); export is always exactly 1000 × 1000 px, named `fire-cloud-visual-[seed].png`
 - Responsive preview canvas (renders smaller for performance; export renders at full resolution)
+
+### Changed in v3
+
+- **Wave mode removed** — the overlay system is now arc-only, focused on large soft geometric light bands
+- **Arc Color Mode removed** — arcs always use subtle white / warm-white tones (never brand colors)
 
 ## Tech Stack
 

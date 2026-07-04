@@ -23,7 +23,7 @@ export default function ControlPanel({
     <aside className="sidebar">
       <header className="sidebar-header">
         <h1>Fire Cloud</h1>
-        <p>Generative Visual Tool v2</p>
+        <p>Generative Visual Tool v3</p>
       </header>
 
       <section className="panel-section">
@@ -130,145 +130,115 @@ export default function ControlPanel({
 
       <section className="panel-section">
         <div className="section-toggle">
-          <h2>Curves</h2>
+          <h2>Arcs</h2>
           <button
             type="button"
             role="switch"
-            aria-checked={params.curveOn}
-            className={params.curveOn ? 'toggle on' : 'toggle'}
-            onClick={() => setParam('curveOn', !params.curveOn)}
+            aria-checked={params.arcsOn}
+            className={params.arcsOn ? 'toggle on' : 'toggle'}
+            onClick={() => setParam('arcsOn', !params.arcsOn)}
           >
             <span className="toggle-knob" />
           </button>
         </div>
-        {params.curveOn && (
+        {params.arcsOn && (
           <>
+            <SliderInput
+              label="Count"
+              min={1}
+              max={30}
+              value={params.arcCount}
+              onChange={(v) => setParam('arcCount', v)}
+            />
+            <SliderInput
+              label="Base Radius"
+              min={50}
+              max={800}
+              value={params.arcBaseRadius}
+              onChange={(v) => setParam('arcBaseRadius', v)}
+            />
+            <SliderInput
+              label="Radius Variation"
+              min={0}
+              max={500}
+              value={params.arcRadiusVariation}
+              onChange={(v) => setParam('arcRadiusVariation', v)}
+            />
+            <SliderInput
+              label="Arc Span"
+              min={10}
+              max={360}
+              value={params.arcSpan}
+              onChange={(v) => setParam('arcSpan', v)}
+            />
+            <SliderInput
+              label="Thickness"
+              min={10}
+              max={300}
+              value={params.arcThickness}
+              onChange={(v) => setParam('arcThickness', v)}
+            />
+            <SliderInput
+              label="Opacity"
+              min={0}
+              max={100}
+              value={params.arcOpacity}
+              onChange={(v) => setParam('arcOpacity', v)}
+            />
+            <SliderInput
+              label="Softness"
+              min={0}
+              max={100}
+              value={params.arcSoftness}
+              onChange={(v) => setParam('arcSoftness', v)}
+            />
+            <SliderInput
+              label="Feather"
+              min={0}
+              max={100}
+              value={params.arcFeather}
+              onChange={(v) => setParam('arcFeather', v)}
+            />
+            <SliderInput
+              label="Hard Edge Strength"
+              min={0}
+              max={100}
+              value={params.arcHardEdge}
+              onChange={(v) => setParam('arcHardEdge', v)}
+            />
             <SegmentedControl
-              label="Curve Type"
-              value={params.curveType}
-              onChange={(v) => setParam('curveType', v)}
+              label="Feather Direction"
+              value={params.arcFeatherDirection}
+              onChange={(v) => setParam('arcFeatherDirection', v)}
               options={[
-                { value: 'wave', label: 'Wave' },
-                { value: 'arc', label: 'Arc' },
+                { value: 'inward', label: 'Inward' },
+                { value: 'outward', label: 'Outward' },
               ]}
             />
-
-            {params.curveType === 'wave' && (
-              <>
-                <SliderInput
-                  label="Count"
-                  min={1}
-                  max={10}
-                  value={params.waveCount}
-                  onChange={(v) => setParam('waveCount', v)}
-                />
-                <SliderInput
-                  label="Thickness"
-                  min={10}
-                  max={200}
-                  value={params.waveThickness}
-                  onChange={(v) => setParam('waveThickness', v)}
-                />
-                <SliderInput
-                  label="Opacity"
-                  min={0}
-                  max={100}
-                  value={params.waveOpacity}
-                  onChange={(v) => setParam('waveOpacity', v)}
-                />
-                <SliderInput
-                  label="Blur"
-                  min={0}
-                  max={80}
-                  value={params.waveBlur}
-                  onChange={(v) => setParam('waveBlur', v)}
-                />
-                <SliderInput
-                  label="Curvature"
-                  min={0}
-                  max={100}
-                  value={params.waveCurvature}
-                  onChange={(v) => setParam('waveCurvature', v)}
-                />
-                <SegmentedControl
-                  label="Direction"
-                  value={params.waveDirection}
-                  onChange={(v) => setParam('waveDirection', v)}
-                  options={[
-                    { value: 'horizontal', label: 'Horizontal' },
-                    { value: 'vertical', label: 'Vertical' },
-                    { value: 'both', label: 'Both' },
-                  ]}
-                />
-              </>
-            )}
-
-            {params.curveType === 'arc' && (
-              <>
-                <SliderInput
-                  label="Count"
-                  min={1}
-                  max={20}
-                  value={params.arcCount}
-                  onChange={(v) => setParam('arcCount', v)}
-                />
-                <SliderInput
-                  label="Thickness"
-                  min={10}
-                  max={200}
-                  value={params.arcThickness}
-                  onChange={(v) => setParam('arcThickness', v)}
-                />
-                <SliderInput
-                  label="Opacity"
-                  min={0}
-                  max={100}
-                  value={params.arcOpacity}
-                  onChange={(v) => setParam('arcOpacity', v)}
-                />
-                <SliderInput
-                  label="Blur"
-                  min={0}
-                  max={80}
-                  value={params.arcBlur}
-                  onChange={(v) => setParam('arcBlur', v)}
-                />
-                <SliderInput
-                  label="Radius"
-                  min={1}
-                  max={500}
-                  value={params.arcRadius}
-                  onChange={(v) => setParam('arcRadius', v)}
-                />
-                <SliderInput
-                  label="Position Spread"
-                  min={0}
-                  max={100}
-                  value={params.arcPositionSpread}
-                  onChange={(v) => setParam('arcPositionSpread', v)}
-                />
-                <SegmentedControl
-                  label="Direction"
-                  value={params.arcDirection}
-                  onChange={(v) => setParam('arcDirection', v)}
-                  options={[
-                    { value: 'horizontal', label: 'Horizontal' },
-                    { value: 'vertical', label: 'Vertical' },
-                    { value: 'both', label: 'Both' },
-                  ]}
-                />
-                <SegmentedControl
-                  label="Color Mode"
-                  value={params.arcColorMode}
-                  onChange={(v) => setParam('arcColorMode', v)}
-                  options={[
-                    { value: 'white', label: 'White' },
-                    { value: 'warm-white', label: 'Warm' },
-                    { value: 'brand-tone', label: 'Brand' },
-                  ]}
-                />
-              </>
-            )}
+            <SegmentedControl
+              label="Direction"
+              value={params.arcDirection}
+              onChange={(v) => setParam('arcDirection', v)}
+              options={[
+                { value: 'horizontal', label: 'Horizontal' },
+                { value: 'vertical', label: 'Vertical' },
+                { value: 'both', label: 'Both' },
+              ]}
+            />
+            <SliderInput
+              label="Center Scatter X"
+              min={0}
+              max={100}
+              value={params.arcScatterX}
+              onChange={(v) => setParam('arcScatterX', v)}
+            />
+            <SliderInput
+              label="Center Scatter Y"
+              min={0}
+              max={100}
+              value={params.arcScatterY}
+              onChange={(v) => setParam('arcScatterY', v)}
+            />
           </>
         )}
       </section>

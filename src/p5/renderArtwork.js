@@ -29,12 +29,8 @@ export function renderArtwork(ctx, params, size) {
     drawBlobOverlay(ctx, colors, params, size, scale, rng);
   }
 
-  if (params.curveOn) {
-    if (params.curveType === 'arc') {
-      drawArcs(ctx, colors, params, size, scale, rng);
-    } else {
-      drawWaves(ctx, params, size, scale, rng);
-    }
+  if (params.arcsOn) {
+    drawArcs(ctx, params, size, scale, rng);
   }
 
   ctx.filter = 'none';
@@ -114,113 +110,134 @@ function drawBlobOverlay(ctx, colors, params, size, scale, rng) {
   ctx.globalCompositeOperation = 'source-over';
 }
 
-// Wave: soft flowing translucent bezier bands (v1 curves, kept).
-function drawWaves(ctx, params, size, scale, rng) {
-  const alpha = params.waveOpacity / 100;
-  const blurPx = params.waveBlur * 1.4 * scale;
-  const amplitude = size * 0.45 * (params.waveCurvature / 100);
-
-  ctx.lineCap = 'round';
-  ctx.filter = blurPx > 0.5 ? `blur(${blurPx}px)` : 'none';
-
-  for (let i = 0; i < params.waveCount; i++) {
-    const base = size * (0.12 + rng() * 0.76);
-    const bendDir = rng() > 0.5 ? 1 : -1;
-    const drift = size * (rng() - 0.5) * 0.25;
-    const thickness = params.waveThickness * scale * (0.75 + rng() * 0.5);
-    const warmth = rng();
-    // "Both" mixes orientations per band, deterministically from the seed.
-    const orientationRoll = rng();
-    const vertical =
-      params.waveDirection === 'vertical' ||
-      (params.waveDirection === 'both' && orientationRoll > 0.5);
-
-    const color =
-      warmth < 0.5
-        ? `rgba(255, 250, 243, ${alpha})`
-        : `rgba(255, 238, 219, ${alpha})`;
-
-    const p0 = [-size * 0.2, base];
-    const c1 = [size * 0.3, base - amplitude * bendDir + drift];
-    const c2 = [size * 0.7, base + amplitude * bendDir * 0.8 + drift];
-    const p1 = [size * 1.2, base + drift * 0.5];
-
-    ctx.strokeStyle = color;
-    ctx.lineWidth = thickness;
-    ctx.beginPath();
-    if (vertical) {
-      ctx.moveTo(p0[1], p0[0]);
-      ctx.bezierCurveTo(c1[1], c1[0], c2[1], c2[0], p1[1], p1[0]);
-    } else {
-      ctx.moveTo(p0[0], p0[1]);
-      ctx.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], p1[0], p1[1]);
-    }
-    ctx.stroke();
-  }
-  ctx.filter = 'none';
-}
-
-// Arc: partial rims of very large circles whose centers sit far outside the
-// canvas, so only a broad, gently bending band crosses the frame.
-function drawArcs(ctx, colors, params, size, scale, rng) {
+// Arcs: partial bands cut from oversized circles. Each band gets a
+// directional feather — one edge stays more defined while the other fades
+// out gradually. The feather is built with an asymmetric radial gradient
+// (not a global blur, which would soften both edges equally).
+function drawArcs(ctx, params, size, scale, rng) {
   const alpha = params.arcOpacity / 100;
-  const blurPx = params.arcBlur * 1.4 * scale;
-  // arcRadius 1-500 -> 0.5x to 5.5x canvas size. Larger = flatter band.
-  const baseRadius = size * (0.5 + params.arcRadius / 100);
-  const spread = params.arcPositionSpread / 100;
+  const outward = params.arcFeatherDirection !== 'inward';
+  // Light overall blur softens the angular span ends and adds cloudiness;
+  // the one-sided fade itself comes from the gradient below.
+  const blurPx = (params.arcSoftness / 100) * 25 * scale;
 
-  ctx.lineCap = 'round';
   ctx.filter = blurPx > 0.5 ? `blur(${blurPx}px)` : 'none';
 
   for (let i = 0; i < params.arcCount; i++) {
-    // The "crossing point" where the rim passes through the canvas.
-    const crossing = size * (0.5 + (rng() - 0.5) * 1.4 * spread);
-    const along = size * (0.2 + rng() * 0.6);
-    const side = rng() > 0.5 ? 1 : -1;
-    const radius = baseRadius * (0.85 + rng() * 0.3);
-    const thickness = params.arcThickness * scale * (0.8 + rng() * 0.4);
-    const colorRoll = rng();
+    // --- deterministic per-arc parameters (fixed rng consumption order) ---
+    const scatterRollX = rng();
+    const scatterRollY = rng();
     const orientationRoll = rng();
+    const sideRoll = rng();
+    const radiusRoll = rng();
+    const spanRoll = rng();
+    const thicknessRoll = rng();
+    const warmthRoll = rng();
+
     const vertical =
       params.arcDirection === 'vertical' ||
       (params.arcDirection === 'both' && orientationRoll > 0.5);
 
-    ctx.strokeStyle = arcColor(params.arcColorMode, colors, colorRoll, alpha);
-    ctx.lineWidth = thickness;
-    ctx.beginPath();
+    // Center scatter: 0 keeps centers near the middle, 100 lets them roam
+    // far outside the canvas. The dominant axis (perpendicular to the
+    // sweep) gets pushed further out so only a slice of the circle shows.
+    let cx = size * (0.5 + (scatterRollX - 0.5) * 2 * (params.arcScatterX / 100) * 1.1);
+    let cy = size * (0.5 + (scatterRollY - 0.5) * 2 * (params.arcScatterY / 100) * 1.1);
+    const push = size * (0.35 + sideRoll * 0.5) * (sideRoll > 0.5 ? 1 : -1);
     if (vertical) {
-      // Center far to the left/right; rim crosses the canvas vertically.
-      ctx.arc(crossing + side * radius, along, radius, 0, Math.PI * 2);
+      cx += push;
     } else {
-      // Center far above/below; rim crosses the canvas horizontally.
-      ctx.arc(along, crossing + side * radius, radius, 0, Math.PI * 2);
+      cy += push;
     }
-    ctx.stroke();
+
+    // Radius: base +/- variation, in the 1000px reference space.
+    const radius = Math.max(
+      60 * scale,
+      (params.arcBaseRadius + (radiusRoll * 2 - 1) * params.arcRadiusVariation) * 2 * scale
+    );
+
+    // Span: user value with slight per-arc variation, aimed at the canvas
+    // center so the visible part of the circle actually crosses the frame.
+    const spanDeg = Math.min(360, Math.max(6, params.arcSpan * (0.85 + spanRoll * 0.3)));
+    const span = (spanDeg * Math.PI) / 180;
+    const aim = Math.atan2(size / 2 - cy, size / 2 - cx);
+    const a1 = aim - span / 2;
+    const a2 = aim + span / 2;
+
+    const thickness = params.arcThickness * scale * (0.8 + thicknessRoll * 0.4);
+    const color = warmthRoll > 0.5 ? [255, 255, 255] : [255, 250, 242];
+
+    drawFeatheredBand(ctx, {
+      cx,
+      cy,
+      radius,
+      a1,
+      a2,
+      thickness,
+      alpha,
+      color,
+      outward,
+      feather: params.arcFeather / 100,
+      hardEdge: params.arcHardEdge / 100,
+      softness: params.arcSoftness / 100,
+      scale,
+    });
   }
   ctx.filter = 'none';
 }
 
-function arcColor(mode, colors, roll, alpha) {
-  if (mode === 'white') return `rgba(255, 255, 255, ${alpha})`;
-  if (mode === 'brand-tone') {
-    // Very pale tint of one of the active colors.
-    const hex = colors[Math.floor(roll * colors.length)];
-    const [r, g, b] = hexToRgb(hex);
-    const mix = (c) => Math.round(c + (255 - c) * 0.8);
-    return `rgba(${mix(r)}, ${mix(g)}, ${mix(b)}, ${alpha})`;
-  }
-  return `rgba(255, 244, 230, ${alpha})`; // warm white
-}
+// Fills an annular sector with an asymmetric radial gradient:
+// a short rise at the hard edge, then a long falloff on the feather side.
+function drawFeatheredBand(ctx, band) {
+  const { cx, cy, radius, a1, a2, thickness, alpha, color, outward } = band;
+  const [r, g, b] = color;
+  const rgba = (a) => `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, a))})`;
 
-function hexToRgb(hex) {
-  return [
-    parseInt(hex.slice(1, 3), 16),
-    parseInt(hex.slice(3, 5), 16),
-    parseInt(hex.slice(5, 7), 16),
-  ];
+  // Peak alpha: stronger hard edge keeps the band more present.
+  const peak = alpha * (0.55 + 0.45 * band.hardEdge);
+  // Hard-edge transition width: crisper when hardEdge is high.
+  const hardWidth = Math.max(
+    2 * band.scale,
+    thickness * 0.25 * (1 - band.hardEdge) + band.softness * 14 * band.scale
+  );
+  // Feather length: how far the soft side fades beyond the band.
+  const featherLen = thickness * (0.5 + band.feather * 2.5);
+
+  // Radial extents of the painted region.
+  const rHard = outward ? radius - thickness / 2 : radius + thickness / 2;
+  const rInner = outward ? rHard - hardWidth : radius - thickness / 2 - featherLen;
+  const rOuter = outward ? rHard + thickness + featherLen : rHard + hardWidth;
+  const r0 = Math.max(1, rInner);
+  const r1 = Math.max(r0 + 1, rOuter);
+
+  const gradient = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1);
+  const t = (rr) => Math.max(0, Math.min(1, (rr - r0) / (r1 - r0)));
+
+  if (outward) {
+    // hard edge at inner radius, feather fading outward
+    gradient.addColorStop(0, rgba(0));
+    gradient.addColorStop(t(rHard), rgba(peak));
+    gradient.addColorStop(t(rHard + thickness * 0.6), rgba(peak * 0.55));
+    gradient.addColorStop(1, rgba(0));
+  } else {
+    // feather fading inward, hard edge at outer radius
+    gradient.addColorStop(0, rgba(0));
+    gradient.addColorStop(t(rHard - thickness * 0.6), rgba(peak * 0.55));
+    gradient.addColorStop(t(rHard), rgba(peak));
+    gradient.addColorStop(1, rgba(0));
+  }
+
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(cx, cy, r1, a1, a2);
+  ctx.arc(cx, cy, r0, a2, a1, true);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function hexToRgba(hex, alpha) {
-  const [r, g, b] = hexToRgb(hex);
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }

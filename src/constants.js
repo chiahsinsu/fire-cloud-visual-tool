@@ -29,24 +29,22 @@ export const DEFAULT_PARAMS = {
   blobBlur: 50,
   blobBlend: 'normal', // 'normal' | 'multiply' | 'screen' | 'overlay'
 
-  curveOn: true,
-  curveType: 'wave', // 'wave' | 'arc'
-
-  waveCount: 3,
-  waveThickness: 90,
-  waveOpacity: 45,
-  waveBlur: 35,
-  waveCurvature: 60,
-  waveDirection: 'horizontal', // 'horizontal' | 'vertical' | 'both'
-
-  arcCount: 4,
-  arcThickness: 80,
+  // Arcs: soft translucent white/warm-white bands cut from oversized
+  // circles, with one harder edge and one feathered fading edge.
+  arcsOn: true,
+  arcCount: 5,
+  arcBaseRadius: 300,
+  arcRadiusVariation: 180,
+  arcSpan: 160,
+  arcThickness: 120,
   arcOpacity: 35,
-  arcBlur: 30,
-  arcRadius: 250,
-  arcDirection: 'horizontal', // 'horizontal' | 'vertical' | 'both'
-  arcColorMode: 'warm-white', // 'white' | 'warm-white' | 'brand-tone'
-  arcPositionSpread: 50,
+  arcSoftness: 45,
+  arcFeather: 55,
+  arcHardEdge: 65,
+  arcFeatherDirection: 'outward', // 'inward' | 'outward'
+  arcDirection: 'both', // 'horizontal' | 'vertical' | 'both'
+  arcScatterX: 60,
+  arcScatterY: 60,
 
   seed: 1234,
 };
