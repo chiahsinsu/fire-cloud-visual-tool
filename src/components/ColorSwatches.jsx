@@ -1,19 +1,9 @@
 import { BRAND_COLORS } from '../constants';
 
 // Selectable brand color swatches. At least 2 colors must stay active,
-// so deselecting is blocked when only 2 remain.
-export default function ColorSwatches({ activeColors, onChange }) {
-  const toggle = (color) => {
-    const isActive = activeColors.includes(color);
-    if (isActive) {
-      if (activeColors.length <= 2) return;
-      onChange(activeColors.filter((c) => c !== color));
-    } else {
-      // Keep brand order regardless of click order.
-      onChange(BRAND_COLORS.filter((c) => activeColors.includes(c) || c === color));
-    }
-  };
-
+// so deselecting is blocked when only 2 remain. Toggling reports the
+// color so the parent can keep activeColors and colorOrder in sync.
+export default function ColorSwatches({ activeColors, onToggle }) {
   return (
     <div className="swatches">
       {BRAND_COLORS.map((color) => {
@@ -25,7 +15,7 @@ export default function ColorSwatches({ activeColors, onChange }) {
             title={color}
             className={isActive ? 'swatch active' : 'swatch'}
             style={{ backgroundColor: color }}
-            onClick={() => toggle(color)}
+            onClick={() => onToggle(color)}
             aria-pressed={isActive}
           />
         );

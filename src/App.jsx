@@ -11,7 +11,29 @@ export default function App() {
     setParams((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  // New seed only — colors, mode, and manual settings are untouched.
+  // Keeps activeColors and the draggable colorOrder in sync:
+  // newly activated colors join the end of the order, deactivated
+  // colors leave it. At least 2 colors always stay active.
+  const toggleColor = useCallback((color) => {
+    setParams((prev) => {
+      const isActive = prev.activeColors.includes(color);
+      if (isActive) {
+        if (prev.activeColors.length <= 2) return prev;
+        return {
+          ...prev,
+          activeColors: prev.activeColors.filter((c) => c !== color),
+          colorOrder: prev.colorOrder.filter((c) => c !== color),
+        };
+      }
+      return {
+        ...prev,
+        activeColors: [...prev.activeColors, color],
+        colorOrder: [...prev.colorOrder, color],
+      };
+    });
+  }, []);
+
+  // New seed only — colors, order, modes, and manual settings are untouched.
   const randomize = useCallback(() => {
     setParams((prev) => ({ ...prev, seed: Math.floor(Math.random() * 99999) + 1 }));
   }, []);
@@ -25,6 +47,7 @@ export default function App() {
       <ControlPanel
         params={params}
         setParam={setParam}
+        onToggleColor={toggleColor}
         onRandomize={randomize}
         onReset={reset}
         onExport={handleExport}

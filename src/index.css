@@ -179,6 +179,48 @@ input[type='number']:focus,
   transform: scale(1.08);
 }
 
+/* Color order (draggable) */
+
+.color-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.order-swatch {
+  width: 34px;
+  height: 34px;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  cursor: grab;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.order-swatch:active {
+  cursor: grabbing;
+}
+
+.order-swatch.dragging {
+  opacity: 0.4;
+}
+
+.order-swatch.drop-target {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.order-index {
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
 /* Toggle switch */
 
 .section-toggle {
